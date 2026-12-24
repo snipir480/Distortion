@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>DISTORTION — Искажение</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #080808; --panel: #121211; --paper: #bdb39d; --ink: #11110f;
+  --text: #e6e2d9; --muted: #9c9b91; --red: #c27b6c; --line: #3a3934;
+  --mono: "Courier New", monospace; --serif: Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: radial-gradient(ellipse at 50% 38%, #171715 0%, #0b0b0a 48%, #030303 100%); color: var(--text); font: 15px/1.6 Arial, sans-serif; min-height: 100vh; }
+
+button { font:inherit; cursor:pointer; color:inherit; border:0; background:none; }
+button:focus-visible, input:focus-visible { outline:2px solid var(--red); outline-offset:4px; }
+.shell { max-width:1370px; margin:auto; padding:0 clamp(18px,4vw,60px); }
+.topbar { height:76px; display:flex; align-items:center; justify-content:space-between; gap:18px; border-bottom:1px solid var(--line); }
+.wordmark { padding:0; font: bold 17px/1 var(--mono); letter-spacing:-1px; }
+.brand-mark,.red-slash,.period,.red-dot { color:var(--red); }
+.top-center,.eyebrow,.menu-meta,.bottom-line,.plate-top,.plate-bottom,.menu-plate,.final-number { font:11px/1.5 var(--mono); letter-spacing:.12em; }
+.top-center,.bottom-line,.menu-meta,.final-number { color:var(--muted); }
+.sound-button { border:1px solid var(--line); padding:7px 12px; font-size:12px; display:flex; align-items:center; gap:8px; }
+.sound-icon { font-size:18px; line-height:1; color:var(--red); }
+.sound-button[aria-pressed=true] { border-color:var(--red); }
+.screen { animation:appear .55s ease both; }
+@keyframes appear { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:none; } }
+.menu-grid { display:grid; grid-template-columns: .9fr 1.1fr; gap:clamp(28px,6vw,90px); align-items:center; min-height:calc(100vh - 146px); padding:42px 0; }
+.eyebrow { color:var(--red); margin:0 0 16px; }
+.red-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor; margin-right:7px; vertical-align:1px; }
+.display { font-family:Arial, sans-serif; font-size:clamp(72px,9vw,145px); font-weight:900; letter-spacing:-.10em; line-height:.79; margin:23px 0 12px; }
+.red-slash { font-weight:400; margin-left:.035em; font-size:.65em; vertical-align:.1em; }
+.subtitle { font: italic 28px var(--serif); color:var(--muted); margin:20px 0 28px; }
+.lead { font:25px/1.35 var(--serif); margin:0 0 12px; max-width:420px; }
+.description { color:var(--muted); max-width:430px; margin:0 0 26px; }
+.menu-actions { display:grid; gap:10px; max-width:390px; }
+.button { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 18px; min-height:51px; border:1px solid transparent; text-align:left; font-weight:600; transition:background .18s, border-color .18s, color .18s; }
+.button span { font-size:19px; line-height:1; }
+.primary { color:#171713; background:var(--paper); border-color:var(--paper); }
+.primary:hover { background:#ebe4d2; }
+.secondary { border-color:var(--line); color:var(--text); }
+.secondary:hover,.sound-button:hover { border-color:var(--red); }
+.text-button { color:var(--muted); padding:8px 0; font-size:12px; text-align:left; }
+.text-button:hover { color:var(--text); }
+.menu-meta { margin:20px 0 0; letter-spacing:.04em; }
+.menu-meta span { margin:0 6px; color:var(--red); }
+.menu-art,.art-panel { position:relative; overflow:hidden; background:#b9af99; color:#38352e; border:1px solid #554f43; box-shadow:0 20px 65px #000b, 0 0 0 1px #ffffff08; }
+.menu-art { margin:6px; }
+.menu-art::after,.art-panel::after { content:""; position:absolute; inset:0; z-index:3; pointer-events:none; background:radial-gradient(ellipse at center, transparent 30%, #08080722 62%, #050505a8 100%), linear-gradient(135deg,#0003,transparent 35%,transparent 70%,#0005); }
+canvas { display:block; width:100%; height:auto; }
+.menu-art canvas { aspect-ratio:1; }
+.menu-plate,.plate-top,.plate-bottom { position:absolute; z-index:1; left:22px; right:22px; display:flex; justify-content:space-between; gap:10px; align-items:center; pointer-events:none; font-size:10px; }
+.menu-plate,.plate-top { top:15px; border-bottom:1px solid #49443940; padding-bottom:7px; }
+.plate-bottom { bottom:15px; border-top:1px solid #49443940; padding-top:7px; }
+.art-corner { position:absolute; width:12px; height:12px; border:1px solid #585143aa; pointer-events:none; z-index:2; }
+.top-left { top:5px;left:5px;border-right:none;border-bottom:none; }
+.top-right { top:5px;right:5px;border-left:none;border-bottom:none; }
+.bottom-left { bottom:5px;left:5px;border-right:none;border-top:none; }
+.bottom-right { bottom:5px;right:5px;border-left:none;border-top:none; }
+.bottom-line { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--line); padding:18px 0; font-size:10px; letter-spacing:.04em; }
+.game-top { display:flex; justify-content:space-between; align-items:flex-end; padding:30px 0 24px; gap:16px; }
+.game-top h1 { font:normal clamp(38px,5vw,58px)/1.07 var(--serif); margin:0; letter-spacing:-.045em; }
+.game-top .eyebrow { margin-bottom:8px; }
+.stage-progress { display:flex; gap:6px; padding-bottom:7px; }
+.stage-step { display:grid; place-items:center; color:var(--muted); border:1px solid var(--line); width:35px;height:30px;font:11px var(--mono); }
+.stage-step.active { color:var(--ink); background:var(--paper); border-color:var(--paper); }
+.stage-step.complete { color:var(--red); border-color:#79574c; }
+.game-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr); gap:clamp(20px,4vw,48px); align-items:start; }
+.art-panel canvas { aspect-ratio:760/620; touch-action:none; }
+.game-screen canvas { cursor:grab; }
+.game-screen canvas.dragging { cursor:grabbing; }
+.art-panel.negative { color:#d5cbb7; border-color:#39342d; }
+.art-panel.negative .plate-top,.art-panel.negative .plate-bottom { border-color:#ded6ba36; }
+.art-toolbar { color:var(--muted); display:flex; gap:12px; align-items:center; justify-content:space-between; padding:8px 0 24px; font:11px/1.5 var(--mono); }
+.art-toolbar .text-button { white-space:nowrap; }
+.control-panel { padding:0 0 20px; }
+.narration h2,.final-copy h2 { font:normal 30px/1.23 var(--serif); margin:0 0 10px; }
+.narration p:not(.eyebrow),.final-copy p:not(.eyebrow) { color:var(--muted); margin:0 0 18px; font-size:14px; }
+.narration .eyebrow { margin:0 0 8px; }
+.panel-part { border-top:1px solid var(--line); padding:16px 0; }
+.panel-part h3 { font-size:13px; font-weight:600; margin:0 0 10px; }
+.control { margin:0 0 11px; }
+.control:last-child { margin-bottom:0; }
+.control label { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-bottom:8px; }
+.control output { color:var(--text); font-family:var(--mono); }
+input[type=range] { width:100%; accent-color:var(--red); display:block; margin:0; cursor:pointer; }
+.toggle { display:flex; align-items:center; gap:10px; color:var(--muted); width:100%; padding:8px 0 0; text-align:left; font-size:12px; }
+.toggle-dot { width:30px; height:16px; border-radius:30px; border:1px solid #68645a; position:relative; }
+.toggle-dot::after { content:""; position:absolute; left:3px; top:3px; width:8px; height:8px; border-radius:50%; background:#aaa496; }
+.toggle[aria-pressed=true] .toggle-dot { background:#925b50; border-color:#bc8270; }
+.toggle[aria-pressed=true] .toggle-dot::after { left:17px; background:#f0e2d0; }
+.small { font-size:12px; color:var(--muted); margin:0 0 10px; }
+.choices { display:flex; gap:6px; flex-wrap:wrap; }
+.choice { border:1px solid var(--line); padding:7px 10px; font-size:12px; text-align:center; }
+.choice:hover { border-color:var(--muted); }
+.choice[aria-pressed=true] { color:#ecd0be; border-color:var(--red); background:#4d2d27; }
+.next-button { width:100%; }
+.interlude { min-height:calc(100vh - 76px); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:40px 5px; }
+.interlude-mark { color:var(--red); font:130px/.9 var(--serif); }
+.interlude h1 { font:normal clamp(36px,6vw,68px)/1.13 var(--serif); max-width:800px; margin:24px 0 14px; }
+.interlude p:not(.eyebrow) { color:var(--muted); margin-bottom:30px; }
+.interlude .button { min-width:min(100%,290px); }
+.final-panel canvas { aspect-ratio:1; }
+.final-copy .button { width:100%; margin-top:10px; }
+.archive { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:20px 0; }
+.archive figure { min-width:0; margin:0; }
+.archive img { width:100%; display:block; aspect-ratio:1; object-fit:cover; background:var(--paper); border:1px solid var(--line); }
+.archive figcaption { color:var(--muted); font-size:10px; line-height:1.3; margin-top:5px; overflow-wrap:anywhere; }
+dialog { background:#211f1b; border:1px solid #62574a; padding:26px; max-width:530px; width:calc(100% - 32px); color:var(--text); }
+dialog::backdrop { background:#000b; }
+.dialog-top { display:flex; justify-content:space-between; align-items:center; }
+dialog h2 { font:30px var(--serif); margin:12px 0; }
+dialog p:not(.eyebrow) { color:var(--muted); }
+dialog .button { width:100%; margin-top:18px; }
+@media(max-width:850px) {
+  .menu-grid,.game-grid { grid-template-columns:1fr; gap:25px; }
+  .menu-grid { min-height:auto; padding-top:32px; }
+  .menu-copy { max-width:640px; }
+  .display { font-size:clamp(80px,15vw,150px); }
+  .menu-art { width:100%; max-width:640px; margin:0 auto; }
+  .game-top { padding-top:22px; }
+  .art-toolbar { padding-bottom:0; }
+  .art-panel canvas { max-height:65vh; object-fit:contain; }
+  .control-panel { max-width:none; }
+}
+@media(max-width:480px) {
+  .topbar { height:60px; }
+  .top-center { display:none; }
+  .wordmark { font-size:15px; }
+  .display { font-size:clamp(68px,17vw,95px); }
+  .subtitle { margin:16px 0 20px; }
+  .game-top { align-items:flex-start; flex-direction:column; gap:11px; }
+  .stage-progress { padding:0; }
+  .stage-step { width:29px;height:25px; }
+  .menu-plate,.plate-top,.plate-bottom { font-size:8px; left:12px;right:12px; }
+  .menu-plate,.plate-top { top:10px; }
+  .plate-bottom { bottom:10px; }
+  .art-toolbar { font-size:10px; }
+  .bottom-line { flex-wrap:wrap; }
+  .archive { gap:4px; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+
+
+/* Монохромное оформление и виньетка только вокруг изображения. */
+:root {
+  --bg: #080808;
+  --panel: #121212;
+  --paper: #bdbdbd;
+  --ink: #101010;
+  --text: #e5e5e5;
+  --muted: #929292;
+  --red: #bdbdbd;
+  --line: #383838;
+}
+
+body {
+  min-height: 100vh;
+  background: #080808;
+  color: var(--text);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .08;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 3px,
+    #fff 4px,
+    transparent 5px
+  );
+}
+
+.shell { position: relative; z-index: 1; }
+.brand-mark, .red-slash, .period, .red-dot,
+.eyebrow, .sound-icon, .menu-meta span,
+.stage-step.complete, .interlude-mark { color: #bdbdbd; }
+.red-dot { background: #bdbdbd; box-shadow: none; }
+.record-label { color: #bdbdbd; }
+.record-label i { background: #bdbdbd; box-shadow: none; }
+
+/* Виньетка лежит поверх холста, а не поверх всей страницы. */
+.menu-art::after,
+.art-panel::after {
+  background:
+    radial-gradient(ellipse at center,
+      transparent 24%,
+      #0002 52%,
+      #0008 78%,
+      #000d 100%),
+    linear-gradient(180deg, #0004, transparent 18%, transparent 82%, #0006);
+}
+
+.menu-art, .art-panel {
+  background: #bdbdbd;
+  border-color: #555;
+  box-shadow: 0 18px 55px #000b, inset 0 0 35px #0003;
+}
+.menu-plate, .plate-top, .plate-bottom { color: #414141; }
+.archive-label { color: #393939; border-color: #555; }
+.primary {
+  color: #101010;
+  background: #d0d0d0;
+  border-color: #d0d0d0;
+  box-shadow: 3px 3px 0 #555;
+}
+.primary:hover { background: #eee; border-color: #eee; }
+.secondary { background: #0c0c0c; border-color: #444; }
+.secondary:hover, .sound-button:hover { border-color: #aaa; background: #1a1a1a; }
+.choice { background: #0a0a0a; border-color: #454545; color: #aaa; }
+.choice[aria-pressed=true] { color: #fff; border-color: #aaa; background: #292929; }
+.stage-step.active { color: #111; background: #c8c8c8; border-color: #c8c8c8; }
+input[type=range] { accent-color: #c5c5c5; }
+.toggle[aria-pressed=true] .toggle-dot { background: #777; border-color: #bbb; }
+.toggle[aria-pressed=true] .toggle-dot::after { background: #eee; }
+.control-panel { background: #111; border: 1px solid #292929; padding: 18px; }
+.panel-part { border-color: #333; }
+.game-grid { grid-template-columns: minmax(0, 1.4fr) minmax(270px, 1fr); }
+.art-panel canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
+.game-screen canvas { cursor: grab; }
+.game-screen canvas.dragging { cursor: grabbing; }
+
+@media (max-width: 850px) {
+  .shell { padding-left: 16px; padding-right: 16px; }
+  .menu-grid, .game-grid { grid-template-columns: minmax(0, 1fr); }
+  .menu-art { width: 100%; margin: 0; }
+  .game-grid { gap: 20px; }
+  .art-panel canvas { width: 100%; height: auto; max-height: none; object-fit: initial; }
+  .control-panel { width: 100%; }
+  .art-toolbar { flex-wrap: wrap; }
+}
+
+@media (max-width: 520px) {
+  .topbar { height: auto; min-height: 58px; gap: 8px; }
+  .wordmark { font-size: 13px; }
+  .record-label { font-size: 9px; margin: 0; }
+  .sound-button { padding: 7px 8px; font-size: 10px; }
+  .menu-grid { padding-top: 26px; gap: 24px; }
+  .display { font-size: clamp(62px, 16vw, 88px); }
+  .lead { font-size: 22px; }
+  .description { font-size: 14px; }
+  .game-top { align-items: flex-start; flex-direction: column; padding: 22px 0 16px; }
+  .stage-progress { padding: 0; }
+  .stage-step { width: 30px; height: 27px; }
+  .art-toolbar { align-items: flex-start; }
+  .art-toolbar .text-button { white-space: normal; }
+  .control-panel { padding: 15px; }
+  .archive { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bottom-line { flex-wrap: wrap; }
+  dialog { padding: 18px; max-height: 85vh; overflow-y: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+  
+  
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <button class="wordmark" id="home" aria-label="В главное меню">D<span class="brand-mark">/</span>ISTORTION</button>
+      <span class="top-center">АРХИВНАЯ ЗАПИСЬ // КАНАЛ 03</span>
+      <span class="record-label"><i></i> REC</span>
+      <button class="sound-button" id="sound" aria-pressed="false"><span class="sound-icon" aria-hidden="true">≋</span><span id="sound-label">Звук выкл.</span></button>
+    </header>
+
+    <main>
+      <section id="menu" class="screen menu-screen">
+        <div class="menu-grid">
+          <div class="menu-copy">
+            <p class="eyebrow"><span class="red-dot"></span> ИНТЕРАКТИВНЫЙ ЭКСПЕРИМЕНТ</p>
+            <h1 class="display">DISTOR<span class="red-slash">/</span><br>TION<span class="period">.</span></h1>
+            <p class="subtitle">Искажение</p>
+            <p class="lead">Один образ. Множество способов его увидеть.</p>
+            <p class="description">Исследуй пять чернильных форм. Меняй их, находи собственные ассоциации и собери изображение, которого раньше не существовало.</p>
+            <div class="menu-actions">
+              <button id="start" class="button primary">Начать эксперимент <span aria-hidden="true">↗</span></button>
+              <button id="resume" class="button secondary" hidden>Продолжить</button>
+              <button id="about" class="text-button">Об эксперименте <span aria-hidden="true">+</span></button>
+            </div>
+            <p class="menu-meta">5 ЭТАПОВ <span>·</span> 5–10 МИНУТ <span>·</span> БЕЗ ОЦЕНОК</p>
+          </div>
+          <div class="menu-art">
+            <div class="art-corner top-left"></div><div class="art-corner top-right"></div>
+            <div class="art-corner bottom-left"></div><div class="art-corner bottom-right"></div>
+            <div class="menu-plate"><span>FIG. 01</span><span>ЧЕРНИЛА / БУМАГА</span></div>
+            <div class="archive-label">CASE 09 — НЕ ДЛЯ ПРОСМОТРА</div>
+            <canvas id="cover" width="760" height="760" role="img" aria-label="Абстрактное симметричное чернильное пятно"></canvas>
+            <div class="plate-bottom"><span>СИММЕТРИЯ — НЕ ОТВЕТ</span><span>01</span></div>
+          </div>
+        </div>
+        <div class="bottom-line"><span>ВЕБ-ЭКСПЕРИМЕНТ / ЗАПИСЬ 04</span><span>Не является психологическим тестом.</span></div>
+      </section>
+
+      <section id="game" class="screen game-screen" hidden>
+        <div class="game-top">
+          <div><p class="eyebrow" id="stageNumber"></p><h1 id="stageTitle"></h1></div>
+          <div class="stage-progress" id="progress" aria-label="Прогресс"></div>
+        </div>
+        <div class="game-grid">
+          <div class="art-column">
+            <div id="art-panel" class="art-panel">
+              <div class="plate-top"><span id="plateName">FIG. 01</span><span>АРХИВ ФОРМ</span></div>
+              <canvas id="art" width="760" height="620" role="img" aria-label="Интерактивное чернильное пятно"></canvas>
+              <div class="plate-bottom"><span id="figureCaption"></span><span>✳</span></div>
+            </div>
+            <div class="art-toolbar">
+              <span id="gestureHint"></span>
+              <button class="text-button" id="reset">Сбросить параметры ↺</button>
+            </div>
+          </div>
+          <aside class="control-panel">
+            <div class="narration">
+              <p class="eyebrow">НАБЛЮДЕНИЕ</p>
+              <h2 id="line"></h2>
+              <p id="prompt"></p>
+            </div>
+            <div class="panel-part">
+              <h3>Инструменты</h3>
+              <div id="controls"></div>
+            </div>
+            <div class="panel-part association-panel">
+              <h3>Что напоминает эта форма?</h3>
+              <p class="small">Выбери ассоциацию или оставь её без названия.</p>
+              <div id="choices" class="choices"></div>
+            </div>
+            <button id="next" class="button primary next-button">Следующий образ <span aria-hidden="true">→</span></button>
+          </aside>
+        </div>
+        <div class="bottom-line"><button class="text-button" id="back">← Назад</button><span>Нет правильных и неправильных ответов.</span></div>
+      </section>
+
+      <section id="interlude" class="screen interlude" hidden>
+        <p class="eyebrow" id="interludeIndex"></p>
+        <div class="interlude-mark" aria-hidden="true">/</div>
+        <h1 id="interludeLine"></h1>
+        <p id="interludeSub"></p>
+        <button id="continue" class="button primary">Продолжить <span aria-hidden="true">→</span></button>
+      </section>
+
+      <section id="finish" class="screen finish-screen" hidden>
+        <div class="game-top"><div><p class="eyebrow"><span class="red-dot"></span> ЭКСПЕРИМЕНТ ЗАВЕРШЁН</p><h1>Твой отпечаток.</h1></div><span class="final-number">05 / 05</span></div>
+        <div class="game-grid">
+          <div class="art-panel final-panel">
+            <div class="plate-top"><span>FIG. 06</span><span>СИНТЕЗ</span></div>
+            <canvas id="result" width="900" height="900" role="img" aria-label="Итоговая композиция из пяти выбранных образов"></canvas>
+            <div class="plate-bottom"><span>DISTORTION / FINAL PRINT</span><span>✳</span></div>
+          </div>
+          <aside class="control-panel final-copy">
+            <p class="eyebrow">ПЯТЬ ОБРАЗОВ. ОДНА КОМПОЗИЦИЯ.</p>
+            <h2>Каждый взгляд меняет форму.</h2>
+            <p>Эта композиция собрана из твоих преобразований во всех пяти сценах. Она не характеризует твою личность — это просто художественный результат эксперимента.</p>
+            <div id="archive" class="archive"></div>
+            <button id="download" class="button primary">Сохранить PNG <span aria-hidden="true">↓</span></button>
+            <button id="restart" class="button secondary">Начать заново ↺</button>
+            <button id="endHome" class="text-button">В главное меню</button>
+          </aside>
+        </div>
+        <div class="bottom-line"><span>DISTORTION / 0.5</span><span>Спасибо за участие.</span></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="aboutDialog">
+    <div class="dialog-top"><p class="eyebrow">ОБ ЭКСПЕРИМЕНТЕ</p><button id="closeAbout" class="text-button">Закрыть ×</button></div>
+    <h2>Восприятие — не ответ.</h2>
+    <p>DISTORTION — художественная веб-игра, вдохновлённая принципом симметричных чернильных пятен. В пяти сценах ты можешь свободно менять изображение и выбирать ассоциации. В финале увидишь собственную композицию.</p>
+    <p>Это <strong>не диагностика</strong>. Здесь нет баллов, оценок личности, правильных ответов или ограничения времени. Звук можно отключить в любой момент.</p>
+    <button id="closeAbout2" class="button primary">Понятно</button>
+  </dialog>
+  <noscript>Для запуска игры включи JavaScript в браузере.</noscript>
+
+<script>
+/* Оригинальная процедурная графика. Пятна строятся из авторских контуров,
+   зеркального отражения и детерминированной текстуры. Внешних ресурсов нет. */
+const Ink = (() => {
+  const designs = [
+    { // 1. широкая крылатая форма
+      body: "M380 112 C358 101 361 144 341 155 C327 162 310 137 293 132 C269 126 277 151 253 143 C232 132 202 108 176 115 C155 111 164 141 136 139 C101 123 71 143 84 167 C91 184 68 188 52 201 C34 219 68 226 57 249 C35 274 69 291 91 286 C72 311 101 331 127 323 C107 353 121 374 148 368 C130 387 144 407 171 394 C174 417 202 425 223 393 C234 425 252 437 275 415 C281 448 306 448 322 424 C337 456 360 454 380 431 Z",
+      cuts: ["M124 197 C145 178 180 190 195 215 C163 210 157 235 135 229 C116 226 110 210 124 197Z","M237 254 C258 228 284 232 290 262 C284 286 259 294 245 280Z","M324 177 C341 161 355 185 345 206 C332 209 322 198 324 177Z","M173 335 Q200 304 220 335 Q209 365 184 357Z"],
+      islands: [[75,167,10,7],[59,296,8,16],[101,390,13,9],[260,452,11,15],[333,91,12,10],[156,111,8,4],[33,226,11,4],[119,432,5,12]]
+    },
+    { // 2. вертикальная форма, напоминающая зеркальные фигуры
+      body: "M380 57 C354 52 345 86 354 112 C322 82 304 108 318 144 C287 131 276 163 298 189 C263 183 271 209 249 221 C232 185 217 169 197 183 C168 195 182 229 165 241 C121 230 104 262 142 272 C122 298 125 311 165 317 C130 336 150 354 188 343 C166 370 184 380 220 372 C205 410 230 420 252 397 C233 446 261 451 282 424 C273 477 290 485 314 457 C329 501 360 505 380 461 Z",
+      cuts: ["M301 204 Q323 179 346 206 Q347 233 322 232 Z","M192 263 Q220 238 249 262 Q240 294 209 298Z","M276 332 Q296 301 319 331 Q321 362 291 370Z","M337 416 Q350 387 367 412 L354 447Z"],
+      islands: [[223,158,13,8],[147,213,8,12],[103,329,10,6],[183,436,6,16],[304,506,9,10],[360,56,7,9],[92,259,9,4]]
+    },
+    { // 3. расплывчатая корона
+      body: "M380 112 C354 130 347 97 330 112 C320 69 297 80 288 124 C266 86 237 103 236 145 C199 114 181 128 193 167 C150 143 120 165 147 191 C95 176 56 198 94 227 C58 248 65 269 101 277 C71 310 98 324 134 310 C125 346 150 359 183 337 C181 375 213 379 235 354 C232 397 266 411 288 376 C294 430 322 438 341 400 C354 423 369 444 380 425Z",
+      cuts: ["M164 215 Q208 182 239 217 Q224 236 189 249Z","M289 168 Q321 143 346 167 Q334 194 307 207Z","M122 273 Q142 251 162 267 Q156 289 133 291Z","M227 309 Q260 259 291 309 Q267 337 241 338Z","M330 342 Q348 315 369 338 L354 371Z"],
+      islands:[[49,208,15,7],[116,164,9,12],[209,108,5,15],[119,361,12,4],[257,438,11,6],[325,449,6,18],[77,295,5,8]]
+    },
+    { // 4. угловатые фрагменты
+      body: "M380 103 C352 84 348 121 333 136 C299 104 284 129 306 167 C272 146 245 162 245 184 C216 169 183 129 162 147 C148 168 174 194 137 191 C92 179 101 219 79 228 C52 240 65 266 104 265 C80 287 98 313 133 308 C115 359 145 373 171 345 C171 383 196 388 219 364 C236 418 270 402 270 368 C287 405 309 419 334 389 C355 417 365 432 380 420Z",
+      cuts: ["M161 217 L229 214 L199 251 L164 248Z","M259 254 Q279 217 305 239 L288 277Z","M119 283 L164 271 L154 305Z","M306 330 L332 285 L363 328 L346 355Z","M204 318 Q229 290 242 323 Q224 348 204 342Z"],
+      islands:[[56,194,12,9],[83,333,9,16],[140,389,12,8],[237,443,9,9],[310,106,16,6],[356,75,7,13],[285,431,5,14]]
+    },
+    { // 5. открытая форма
+      body: "M380 90 C349 72 345 108 355 137 C319 111 289 75 250 62 C224 52 210 66 242 90 C268 108 282 128 282 158 C246 137 207 117 163 123 C118 127 103 151 140 151 C176 150 226 184 249 224 C177 214 136 175 78 184 C39 190 44 214 88 218 C104 220 128 245 151 269 C110 263 64 274 34 302 C12 323 34 336 61 318 C93 296 136 302 173 314 C123 338 114 375 85 394 C63 414 87 432 121 394 C152 356 205 351 235 334 C196 375 191 419 157 451 C141 473 168 479 190 451 C215 415 235 381 267 362 C252 411 278 448 273 477 C274 503 296 490 301 450 C309 409 331 400 344 371 C345 422 371 437 380 394Z",
+      cuts: ["M134 262 Q177 215 208 252 Q194 285 155 289Z","M248 223 Q276 185 298 213 Q284 246 260 247Z","M309 170 Q338 139 358 172 L337 200Z","M208 316 Q238 281 263 309 Q248 337 222 345Z","M304 300 Q334 257 361 290 L352 334 Q320 345 304 300Z"],
+      islands:[[91,219,8,11],[48,312,15,5],[135,375,7,12],[182,401,12,5],[272,428,7,14],[326,103,7,6],[365,67,6,10]]
+    }
+  ];
+  const W=380,H=520;
+  function rng(seed) { let a=seed>>>0; return () => { a=(Math.imul(a,1664525)+1013904223)>>>0;return a/4294967296; }; }
+  function canvas(w,h) { const c=document.createElement("canvas"); c.width=w;c.height=h;return c; }
+  const halves = new Map(), papers = new Map();
+  function half(i,negative=false) {
+    const key=i+":"+negative; if(halves.has(key)) return halves.get(key);
+    const c=canvas(W,H), ctx=c.getContext("2d",{willReadFrequently:true}), d=designs[i], rand=rng(1134+i*997);
+    ctx.fillStyle="#151510";ctx.fill(new Path2D(d.body));
+    for(const [x,y,rx,ry] of d.islands) {
+      ctx.beginPath();ctx.ellipse(x,y,rx,ry,(rand()-.5)*1.9,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalCompositeOperation="destination-out";
+    for(const path of d.cuts)ctx.fill(new Path2D(path));
+    ctx.globalCompositeOperation="source-over";
+    const img=ctx.getImageData(0,0,W,H), a=img.data, original=new Uint8ClampedArray(a);
+    // Неровный контур, пятна разной плотности и бумажные волокна.
+    // Детерминированное смещение пикселей имитирует растекание чернил.
+    for(let y=1;y<H-1;y++) for(let x=1;x<W;x++){
+      const p=(y*W+x)*4;
+      const warpX=Math.sin(y*.13+x*.026)*3.1+Math.sin(y*.31+x*.23)*2+Math.sin(y*.043-x*.07)*4.5;
+      const warpY=Math.sin(x*.17-y*.034)*3+Math.sin(x*.39+y*.12)*1.8;
+      const sx=Math.max(0,Math.min(W-1,Math.round(x+warpX*Math.min(1,(W-x)/14))));
+      const sy=Math.max(0,Math.min(H-1,Math.round(y+warpY)));
+      const q=(sy*W+sx)*4,alpha=original[q+3];
+      const edge=original[Math.max(0,q-4)+3]<150||original[Math.min(original.length-4,q+4)+3]<150||
+        original[Math.max(0,q-W*4)+3]<150||original[Math.min(original.length-4,q+W*4)+3]<150;
+      const grain=rand();
+      if(alpha){
+        const mottle=.68+.12*Math.sin(x*.047+y*.091)+.08*Math.sin(x*.14-y*.065)+.07*Math.sin(x*.39+y*.27);
+        const density=Math.min(1,Math.max(.32,mottle+.18+grain*.13));
+        const tone=negative===true?214+Math.floor(grain*23):18+Math.floor(grain*15);
+        a[p]=tone;
+        a[p+1]=tone;
+        a[p+2]=tone;
+        a[p+3]=Math.min(255,alpha*density*(edge&&x<W-4?.60+rand()*.40:(grain<.024?.40:1)));
+      }else{
+        a[p+3]=0;
+        if(rand()<.15&&[q-12+3,q+12+3,q-W*12+3,q+W*12+3].some(j=>original[j]>150)){
+          a[p]=negative===true?216:24;a[p+1]=a[p];a[p+2]=a[p];a[p+3]=30+rand()*120;
+        }
+      }
+    }
+    ctx.putImageData(img,0,0);
+    ctx.fillStyle=negative?"#d8d8d8":"#292929";
+    // Мелкие брызги вдоль контуров создают неровный естественный край.
+    for(let n=0;n<2500;n++){
+      const x=Math.floor(rand()*(W-8))+4,y=Math.floor(rand()*(H-8))+4,p=(y*W+x)*4+3;
+      if(original[p]===0 && (original[p-12]>150||original[p+12]>150||original[p-W*12]>150||original[p+W*12]>150)){
+        ctx.globalAlpha=.15+rand()*.35;ctx.beginPath();ctx.ellipse(x,y,.4+rand()*1.7,.3+rand()*1.2,rand()*3,0,Math.PI*2);ctx.fill();
+      }
+    }
+    ctx.globalAlpha=1;
+    halves.set(key,c); return c;
+  }
+  function paper(w,h,negative=false) {
+    const key=[w,h,negative].join(":"); if(papers.has(key))return papers.get(key);
+    const c=canvas(w,h),ctx=c.getContext("2d"),im=ctx.createImageData(w,h),r=rng(1203);
+    const base=negative?[15,15,15]:[170,170,170];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const d=Math.hypot((x-w/2)/w,(y-h/2)/h),noise=(r()-.5)*19+Math.sin(x*.068+y*.012)*1.9+Math.sin(y*.08)*1.3-d*11;
+      const p=(y*w+x)*4;
+      for(let j=0;j<3;j++)im.data[p+j]=base[j]+noise;
+      im.data[p+3]=255;
+    }
+    ctx.putImageData(im,0,0);
+    ctx.globalAlpha=.09;ctx.strokeStyle=negative?"#777":"#555";
+    ctx.strokeRect(7.5,7.5,w-15,h-15);ctx.globalAlpha=1;
+    papers.set(key,c);return c;
+  }
+  function form(ctx,i,state,cx,cy,scale,extraRotation=0,opacity=1,forcePositive=false) {
+    const neg=forcePositive?false:state.invert, tex=half(i,neg);
+    const angle=(state.angle||0)*Math.PI/180+extraRotation;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.scale(scale,scale);
+    const proportions=[[1,1],[.70,1.14],[1.04,.80],[.81,1.04],[1.02,1.05]][i];
+    ctx.scale(proportions[0],proportions[1]);
+    ctx.globalAlpha=opacity*((state.intensity??100)/100);
+    const gap=(state.spread||0)/2, shift=(state.shift||0), skew=(state.symmetry||0)*Math.PI/180;
+    ctx.save();ctx.translate(-gap+.25,-shift/2);ctx.drawImage(tex,-W,-H/2);ctx.restore();
+    ctx.save();ctx.translate(gap-.25,shift/2);ctx.rotate(skew);ctx.scale(-1,1);ctx.drawImage(tex,-W,-H/2);ctx.restore();
+    ctx.restore();
+  }
+  function draw(canvas,i,state,{cover=false}={}) {
+    const w=canvas.width,h=canvas.height,ctx=canvas.getContext("2d");
+    ctx.clearRect(0,0,w,h);ctx.drawImage(paper(w,h,!!state.invert),0,0);
+    // Сохраняем поле вокруг пятна при поворотах, разделении и перекосе.
+    const extra=Math.abs(state.spread||0)+Math.abs(state.shift||0)*.35;
+    const scale=Math.min(w/(840+extra),h/(770+extra))*(cover?1.03:1.02);
+    form(ctx,i,state,w/2,h/2+6,scale);
+  }
+  function compose(canvas,records) {
+    const w=canvas.width,h=canvas.height,ctx=canvas.getContext("2d");
+    ctx.drawImage(paper(w,h),0,0);
+    // Последняя форма в центре, четыре предыдущих — вокруг неё. Все
+    // преобразования сохраняются; ассоциация слегка меняет угол компоновки.
+    const placements=[[.27,.28,.37,-.24],[.73,.28,.37,.23],[.25,.72,.36,.25],[.75,.72,.36,-.24],[.5,.5,.61,0]];
+    records.forEach((r,i)=>{
+      const [x,y,s,turn]=placements[i];
+      const choiceTurn=r.choiceIndex>=0?(r.choiceIndex-1)*.11:0;
+      form(ctx,i,r.state,w*x,h*y,w/760*s,turn+choiceTurn,i===4?.96:.63,true);
+    });
+    ctx.strokeStyle="#77777770";ctx.lineWidth=1;ctx.strokeRect(24,24,w-48,h-48);
+    ctx.fillStyle="#555555";ctx.font="14px monospace";ctx.fillText("DISTORTION / FINAL PRINT",38,h-41);
+  }
+  return {draw,compose};
+})();
+
+</script>
+<script>
+/*
+  Логика игры DISTORTION.
+  Здесь находятся тексты этапов, кнопки и обработка действий игрока.
+  Рисование пятен вынесено в ink.js.
+*/
+
+const LEVELS = [
+  {
+    title: "Восприятие",
+    line: "У формы нет единственного смысла.",
+    prompt: "Поверни пятно. Попробуй увидеть в нём несколько разных образов, не меняя его деталей.",
+    tools: ["angle"],
+    gesture: "Перетащи пятно, чтобы повернуть его.",
+    caption: "ОБРАЗ 01 / ОРИЕНТАЦИЯ",
+    choices: ["Крылья", "Два силуэта", "Маска"],
+    initial: { angle: 0 },
+    transition: "То, что казалось знакомым, может стать совсем другим."
+  },
+  {
+    title: "Отражение",
+    line: "Похожее не значит одинаковое.",
+    prompt: "Нарушь зеркальность и верни её обратно. Посмотри, как меняется пространство между половинами.",
+    tools: ["symmetry", "invert"],
+    gesture: "Перетащи пятно влево или вправо.",
+    caption: "ОБРАЗ 02 / СИММЕТРИЯ",
+    choices: ["Отражение", "Дверь", "Фигуры"],
+    initial: { symmetry: 0 },
+    transition: "Иногда пустое пространство говорит больше самой формы."
+  },
+  {
+    title: "Проявление",
+    line: "Не всё заметно с первого взгляда.",
+    prompt: "Измени плотность чернил. Инверсия поможет посмотреть на свет и тень иначе.",
+    tools: ["intensity", "invert"],
+    gesture: "Перетащи пятно вверх или вниз.",
+    caption: "ОБРАЗ 03 / СВЕТ И ТЕНЬ",
+    choices: ["Облако", "Растение", "Молчание"],
+    initial: { intensity: 33, invert: true },
+    transition: "Если убрать часть изображения, останется ли прежний образ?"
+  },
+  {
+    title: "Фрагментация",
+    line: "Целое — это не только сумма частей.",
+    prompt: "Раздвинь половины и смести их по вертикали. Попробуй превратить одну форму в две.",
+    tools: ["spread", "shift"],
+    gesture: "Перетащи пятно по горизонтали или вертикали.",
+    caption: "ОБРАЗ 04 / ФРАГМЕНТЫ",
+    choices: ["Осколки", "Тени", "Следы"],
+    initial: { spread: 34, shift: 0 },
+    transition: "Теперь все привычные способы смотреть доступны тебе одновременно."
+  },
+  {
+    title: "Искажение",
+    line: "Изображение становится твоим.",
+    prompt: "Используй все инструменты. Остановись, когда форма покажется завершённой, или оставь её такой, как есть.",
+    tools: ["angle", "symmetry", "spread", "shift", "intensity", "invert"],
+    gesture: "Перетащи пятно. Остальные инструменты находятся справа или ниже.",
+    caption: "ОБРАЗ 05 / СИНТЕЗ",
+    choices: ["Порядок", "Движение", "Неизвестность"],
+    initial: { angle: -8, intensity: 90 },
+    transition: ""
+  }
+];
+
+const TOOL_CONFIG = {
+  angle: { label: "Вращение", min: -180, max: 180, unit: "°" },
+  symmetry: { label: "Асимметрия", min: -45, max: 45, unit: "°" },
+  spread: { label: "Разделение", min: 0, max: 180, unit: "" },
+  shift: { label: "Смещение", min: -100, max: 100, unit: "" },
+  intensity: { label: "Интенсивность", min: 5, max: 100, unit: "%" }
+};
+
+function getElement(id) {
+  return document.getElementById(id);
+}
+
+let currentLevel = 0;
+let levelStates = [];
+let savedImages = [];
+let selectedChoice = -1;
+let currentScreen = "menu";
+let resumeLevel = 0;
+let dragInfo = null;
+let drawRequest = null;
+let controls = {};
+
+function makeDefaultState(levelIndex) {
+  const state = {
+    angle: 0,
+    symmetry: 0,
+    spread: 0,
+    shift: 0,
+    intensity: 100,
+    invert: false,
+    choice: -1
+  };
+
+  return Object.assign(state, LEVELS[levelIndex].initial);
+}
+
+function getState() {
+  return levelStates[currentLevel];
+}
+
+function showScreen(screenName) {
+  const screenIds = ["menu", "game", "interlude", "finish"];
+
+  for (let i = 0; i < screenIds.length; i++) {
+    const element = getElement(screenIds[i]);
+    element.hidden = screenIds[i] !== screenName;
+  }
+
+  currentScreen = screenName;
+
+  if (screenName === "menu") {
+    getElement("resume").hidden = levelStates.length === 0 || savedImages.length === LEVELS.length;
+  }
+
+  window.scrollTo(0, 0);
+}
+
+function startGame() {
+  currentLevel = 0;
+  levelStates = [];
+  savedImages = [];
+  selectedChoice = -1;
+
+  for (let i = 0; i < LEVELS.length; i++) {
+    levelStates.push(makeDefaultState(i));
+  }
+
+  openLevel(0);
+}
+
+function openLevel(levelIndex) {
+  currentLevel = levelIndex;
+  resumeLevel = levelIndex;
+  selectedChoice = getState().choice;
+
+  const level = LEVELS[levelIndex];
+  getElement("stageNumber").textContent = "ЭТАП " + (levelIndex + 1) + " / " + LEVELS.length;
+  getElement("stageTitle").textContent = level.title;
+  getElement("plateName").textContent = "FIG. " + (levelIndex + 1);
+  getElement("figureCaption").textContent = level.caption;
+  getElement("gestureHint").textContent = level.gesture;
+  getElement("line").textContent = level.line;
+  getElement("prompt").textContent = level.prompt;
+
+  if (levelIndex === LEVELS.length - 1) {
+    getElement("next").textContent = "Создать композицию →";
+  } else {
+    getElement("next").textContent = "Следующий образ →";
+  }
+
+  if (levelIndex === 0) {
+    getElement("back").textContent = "← В меню";
+  } else {
+    getElement("back").textContent = "← Предыдущий образ";
+  }
+
+  buildProgress();
+  buildControls(level.tools);
+  buildChoices();
+  updateScene();
+  showScreen("game");
+}
+
+function buildProgress() {
+  const progress = getElement("progress");
+  progress.innerHTML = "";
+
+  for (let i = 0; i < LEVELS.length; i++) {
+    const step = document.createElement("span");
+    step.className = "stage-step";
+    step.textContent = String(i + 1).padStart(2, "0");
+    step.title = LEVELS[i].title;
+
+    if (i === currentLevel) {
+      step.classList.add("active");
+      step.setAttribute("aria-current", "step");
+    } else if (i < currentLevel) {
+      step.classList.add("complete");
+    }
+
+    progress.appendChild(step);
+  }
+}
+
+function buildControls(toolNames) {
+  const container = getElement("controls");
+  container.innerHTML = "";
+  controls = {};
+
+  for (let i = 0; i < toolNames.length; i++) {
+    const toolName = toolNames[i];
+
+    if (toolName === "invert") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "toggle";
+      button.innerHTML = '<span class="toggle-dot" aria-hidden="true"></span> Инверсия цветов';
+      button.addEventListener("click", toggleInvert);
+      container.appendChild(button);
+      controls.invert = button;
+      continue;
+    }
+
+    const config = TOOL_CONFIG[toolName];
+    const block = document.createElement("div");
+    const label = document.createElement("label");
+    const output = document.createElement("output");
+    const slider = document.createElement("input");
+
+    block.className = "control";
+    slider.type = "range";
+    slider.id = "control-" + toolName;
+    slider.min = config.min;
+    slider.max = config.max;
+    slider.step = 1;
+
+    label.htmlFor = slider.id;
+    label.textContent = config.label;
+    label.appendChild(output);
+
+    slider.addEventListener("input", function () {
+      getState()[toolName] = Number(slider.value);
+      updateScene();
+    });
+
+    block.appendChild(label);
+    block.appendChild(slider);
+    container.appendChild(block);
+
+    controls[toolName] = { slider: slider, output: output };
+  }
+}
+
+function toggleInvert() {
+  getState().invert = !getState().invert;
+  updateScene();
+}
+
+function buildChoices() {
+  const container = getElement("choices");
+  const choices = LEVELS[currentLevel].choices;
+  container.innerHTML = "";
+
+  for (let i = 0; i <= choices.length; i++) {
+    const button = document.createElement("button");
+    const choiceName = i === choices.length ? "Без названия" : choices[i];
+
+    button.type = "button";
+    button.className = "choice";
+    button.textContent = choiceName;
+    button.addEventListener("click", function () {
+      if (selectedChoice === i) {
+        selectedChoice = -1;
+      } else {
+        selectedChoice = i;
+      }
+
+      getState().choice = selectedChoice;
+      updateChoices();
+    });
+
+    container.appendChild(button);
+  }
+
+  updateChoices();
+}
+
+function updateChoices() {
+  const buttons = getElement("choices").children;
+
+  for (let i = 0; i < buttons.length; i++) {
+    buttons[i].setAttribute("aria-pressed", String(selectedChoice === i));
+  }
+}
+
+function updateScene() {
+  const state = getState();
+  const toolNames = Object.keys(controls);
+
+  for (let i = 0; i < toolNames.length; i++) {
+    const toolName = toolNames[i];
+    const control = controls[toolName];
+
+    if (toolName === "invert") {
+      control.setAttribute("aria-pressed", String(state.invert));
+    } else {
+      control.slider.value = state[toolName];
+      control.output.textContent = state[toolName] + TOOL_CONFIG[toolName].unit;
+    }
+  }
+
+  getElement("art-panel").classList.toggle("negative", state.invert);
+  scheduleDraw();
+}
+
+function scheduleDraw() {
+  if (drawRequest !== null) {
+    cancelAnimationFrame(drawRequest);
+  }
+
+  drawRequest = requestAnimationFrame(function () {
+    drawRequest = null;
+    Ink.draw(getElement("art"), currentLevel, getState());
+  });
+}
+
+function saveCurrentImage() {
+  if (drawRequest !== null) {
+    cancelAnimationFrame(drawRequest);
+    drawRequest = null;
+  }
+
+  const canvas = getElement("art");
+  Ink.draw(canvas, currentLevel, getState());
+
+  let choiceName = "Без названия";
+  const choices = LEVELS[currentLevel].choices;
+
+  if (selectedChoice >= 0 && selectedChoice < choices.length) {
+    choiceName = choices[selectedChoice];
+  }
+
+  savedImages[currentLevel] = {
+    state: Object.assign({}, getState()),
+    choiceIndex: selectedChoice >= 0 && selectedChoice < choices.length ? selectedChoice : -1,
+    choice: choiceName,
+    image: canvas.toDataURL("image/png")
+  };
+}
+
+function goToNextLevel() {
+  if (currentScreen !== "game") return;
+
+  saveCurrentImage();
+
+  if (currentLevel === LEVELS.length - 1) {
+    showFinalScreen();
+    return;
+  }
+
+  getElement("interludeIndex").textContent = "ОБРАЗ " + (currentLevel + 1) + " ЗАВЕРШЁН";
+  getElement("interludeLine").textContent = LEVELS[currentLevel].transition;
+
+  if (selectedChoice >= 0 && selectedChoice < LEVELS[currentLevel].choices.length) {
+    getElement("interludeSub").textContent = "Твоя ассоциация: «" + LEVELS[currentLevel].choices[selectedChoice] + "».";
+  } else {
+    getElement("interludeSub").textContent = "Образ сохранён без названия.";
+  }
+
+  resumeLevel = currentLevel + 1;
+  showScreen("interlude");
+}
+
+function showFinalScreen() {
+  Ink.compose(getElement("result"), savedImages);
+  const archive = getElement("archive");
+  archive.innerHTML = "";
+
+  for (let i = 0; i < savedImages.length; i++) {
+    const record = savedImages[i];
+    if (!record) continue;
+
+    const figure = document.createElement("figure");
+    const image = document.createElement("img");
+    const caption = document.createElement("figcaption");
+
+    image.src = record.image;
+    image.alt = "Образ " + (i + 1);
+    caption.textContent = record.choice;
+
+    figure.appendChild(image);
+    figure.appendChild(caption);
+    archive.appendChild(figure);
+  }
+
+  showScreen("finish");
+}
+
+function resetCurrentLevel() {
+  const oldChoice = getState().choice;
+  levelStates[currentLevel] = makeDefaultState(currentLevel);
+  levelStates[currentLevel].choice = oldChoice;
+  updateScene();
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function startDragging(event) {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  if (dragInfo !== null) return;
+
+  event.preventDefault();
+  dragInfo = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    state: Object.assign({}, getState())
+  };
+
+  const canvas = getElement("art");
+  if (canvas.setPointerCapture) {
+    try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
+  }
+  canvas.classList.add("dragging");
+}
+
+function moveDragging(event) {
+  if (dragInfo === null || dragInfo.pointerId !== event.pointerId) return;
+  event.preventDefault();
+
+  const moveX = event.clientX - dragInfo.startX;
+  const moveY = event.clientY - dragInfo.startY;
+  const state = getState();
+  const oldState = dragInfo.state;
+
+  if (currentLevel === 1) {
+    state.symmetry = clamp(Math.round(oldState.symmetry + moveX * 0.32), -45, 45);
+  } else if (currentLevel === 2) {
+    state.intensity = clamp(Math.round(oldState.intensity - moveY * 0.42), 5, 100);
+  } else if (currentLevel === 3) {
+    state.spread = clamp(Math.round(oldState.spread + moveX * 0.65), 0, 180);
+    state.shift = clamp(Math.round(oldState.shift + moveY * 0.65), -100, 100);
+  } else {
+    state.angle = clamp(Math.round(oldState.angle + moveX * 0.75), -180, 180);
+  }
+
+  updateScene();
+}
+
+function stopDragging(event) {
+  if (dragInfo === null || dragInfo.pointerId !== event.pointerId) return;
+
+  dragInfo = null;
+  getElement("art").classList.remove("dragging");
+}
+
+function downloadImage() {
+  const canvas = getElement("result");
+  const link = document.createElement("a");
+  link.download = "distortion-print.png";
+
+  if (canvas.toBlob) {
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      const imageUrl = URL.createObjectURL(blob);
+      link.href = imageUrl;
+      link.click();
+      setTimeout(function () { URL.revokeObjectURL(imageUrl); }, 1000);
+    }, "image/png");
+  } else {
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+}
+
+/* Кнопки интерфейса */
+getElement("start").addEventListener("click", startGame);
+getElement("resume").addEventListener("click", function () { openLevel(resumeLevel); });
+getElement("home").addEventListener("click", function () { showScreen("menu"); });
+getElement("back").addEventListener("click", function () {
+  if (currentLevel === 0) {
+    showScreen("menu");
+  } else {
+    openLevel(currentLevel - 1);
+  }
+});
+getElement("reset").addEventListener("click", resetCurrentLevel);
+getElement("next").addEventListener("click", goToNextLevel);
+getElement("continue").addEventListener("click", function () { openLevel(currentLevel + 1); });
+getElement("restart").addEventListener("click", startGame);
+getElement("endHome").addEventListener("click", function () { showScreen("menu"); });
+getElement("download").addEventListener("click", downloadImage);
+getElement("about").addEventListener("click", function () { getElement("aboutDialog").showModal(); });
+getElement("closeAbout").addEventListener("click", function () { getElement("aboutDialog").close(); });
+getElement("closeAbout2").addEventListener("click", function () { getElement("aboutDialog").close(); });
+
+/* Управление пятном мышью или касанием */
+const artCanvas = getElement("art");
+artCanvas.addEventListener("pointerdown", startDragging);
+artCanvas.addEventListener("pointermove", moveDragging);
+artCanvas.addEventListener("pointerup", stopDragging);
+artCanvas.addEventListener("pointercancel", stopDragging);
+artCanvas.addEventListener("lostpointercapture", stopDragging);
+
+/* Простой фоновый звук. Он включается только после нажатия кнопки. */
+let audioContext = null;
+let audioVolume = null;
+let soundIsPlaying = false;
+
+getElement("sound").addEventListener("click", function () {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContext) {
+    getElement("sound-label").textContent = "Звук недоступен";
+    return;
+  }
+
+  if (audioContext === null) {
+    audioContext = new AudioContext();
+    audioVolume = audioContext.createGain();
+    const lowTone = audioContext.createOscillator();
+    const highTone = audioContext.createOscillator();
+
+    audioVolume.gain.value = 0;
+    lowTone.type = "sine";
+    highTone.type = "sine";
+    lowTone.frequency.value = 48;
+    highTone.frequency.value = 51;
+
+    lowTone.connect(audioVolume);
+    highTone.connect(audioVolume);
+    audioVolume.connect(audioContext.destination);
+    lowTone.start();
+    highTone.start();
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+
+  soundIsPlaying = !soundIsPlaying;
+  audioVolume.gain.setTargetAtTime(
+    soundIsPlaying ? 0.035 : 0,
+    audioContext.currentTime,
+    0.3
+  );
+
+  getElement("sound").setAttribute("aria-pressed", String(soundIsPlaying));
+  getElement("sound-label").textContent = soundIsPlaying ? "Звук вкл." : "Звук выкл.";
+});
+
+/* Первое изображение для главного меню */
+Ink.draw(getElement("cover"), 0, { intensity: 100 }, { cover: true });
+showScreen("menu");
+
+</script>
+</body>
+</html>
